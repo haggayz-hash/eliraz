@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>שחמט Grandmaster | SVG יוקרתי</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Heebo & Frank Ruhl Libre -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Heebo', 'sans-serif'],
+                        serif: ['Frank Ruhl Libre', 'serif'],
+                    },
+                    colors: {
+                        gold: {
+                            200: '#FAF0C8',
+                            300: '#F3E5AB',
+                            400: '#D4AF37',
+                            500: '#C5A028',
+                            600: '#997A15',
+                        },
+                        obsidian: {
+                            700: '#252B36',
+                            800: '#161A22',
+                            900: '#0F1218',
+                            950: '#080A0E',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background: radial-gradient(circle at top right, #1b2230 0%, #0d1016 55%, #07090d 100%);
+            color: #f3f4f6;
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .glass-panel {
+            background: rgba(18, 22, 30, 0.82);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(212, 175, 55, 0.14);
+        }
+
+        .glass-card {
+            background: rgba(25, 30, 40, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        /* Animations */
+        @keyframes kingCheckPulse {
+            0%, 100% { fill-opacity: 0.85; }
+            50% { fill-opacity: 0.35; }
+        }
+        .in-check-anim {
+            animation: kingCheckPulse 0.85s infinite ease-in-out;
+        }
+
+        @keyframes threatPulse {
+            0%, 100% { fill-opacity: 0.52; }
+            50% { fill-opacity: 0.28; }
+        }
+        .threat-anim {
+            animation: threatPulse 1.6s infinite ease-in-out;
+        }
+
+        @keyframes hintFadeIn {
+            from { opacity: 0; stroke-dashoffset: 60; }
+            to { opacity: 1; stroke-dashoffset: 0; }
+        }
+        .hint-arrow-anim {
+            stroke-dasharray: 60;
+            animation: hintFadeIn 0.4s ease-out forwards;
+        }
+
+        @keyframes goldGlow {
+            0%, 100% { box-shadow: 0 0 16px rgba(212, 175, 55, 0.18); }
+            50% { box-shadow: 0 0 30px rgba(212, 175, 55, 0.45); }
+        }
+        .gold-glow {
+            animation: goldGlow 3.2s infinite ease-in-out;
+        }
+
+        .chess-piece {
+            cursor: pointer;
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+        .chess-piece:hover {
+            filter: drop-shadow(0px 6px 8px rgba(212, 175, 55, 0.45));
+        }
+
+        /* Custom Scrollbar */
+        .custom-scroll::-webkit-scrollbar { width: 5px; }
+        .custom-scroll::-webkit-scrollbar-track { background: rgba(255,255,255,0.02); border-radius: 4px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, 0.3); border-radius: 4px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(212, 175, 55, 0.6); }
+
+        .theme-btn.active {
+            border-color: #D4AF37;
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.35);
+            transform: scale(1.04);
+        }
+        .level-item.active {
+            border-color: #D4AF37;
+            background: linear-gradient(90deg, rgba(212, 175, 55, 0.18), rgba(212, 175, 55, 0.05));
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-gold-400 selection:text-obsidian-950">
+
+    <!-- Subtle SVG Background Pattern -->
+    <div class="fixed inset-0 pointer-events-none opacity-[0.025] z-0">
+        <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <pattern id="bg-chess" width="80" height="80" patternUnits="userSpaceOnUse">
+                    <rect width="40" height="40" fill="#D4AF37"/>
+                    <rect x="40" y="40" width="40" height="40" fill="#D4AF37"/>
+                </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#bg-chess)"/>
+        </svg>
+    </div>
+
+    <!-- Main App Container: Clean Persistent Sidebar (Right in RTL) + Game Area (Left) -->
+    <div class="relative z-10 max-w-[1440px] mx-auto min-h-screen p-3 sm:p-5 flex flex-col lg:flex-row gap-5">
+
+        <!-- =======================================================
+             PERSISTENT SIDEBAR (סרגל צד: רמות, מצבי משחק ואפשרויות)
+        ======================================================== -->
+        <aside class="w-full lg:w-80 xl:w-[340px] shrink-0 glass-panel rounded-3xl p-4 sm:p-5 flex flex-col gap-4 shadow-2xl">
+            
+            <!-- Brand Header -->
+            <div class="flex items-center gap-3 pb-3 border-b border-white/10">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-obsidian-700 to-obsidian-950 border border-gold-400/50 flex items-center justify-center p-2 gold-glow">
+                    <svg viewBox="0 0 45 45" class="w-full h-full">
+                        <defs>
+                            <linearGradient id="logoGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#FAF0C8"/>
+                                <stop offset="50%" stop-color="#D4AF37"/>
+                                <stop offset="100%" stop-color="#8C6D16"/>
+                            </linearGradient>
+                        </defs>
+                        <g fill="none" stroke="url(#logoGold)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22.5 11.63V6M20 8h5" />
+                            <path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5" fill="url(#logoGold)" fill-opacity="0.25"/>
+                            <path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z" fill="url(#logoGold)" fill-opacity="0.15"/>
+                        </g>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-serif text-xl font-black bg-gradient-to-l from-gold-200 via-gold-400 to-gold-500 bg-clip-text text-transparent leading-tight">
+                        שחמט Grandmaster
+                    </h1>
+                    <p class="text-[11px] text-gray-400">גרפיקת SVG וקטורית מלאה</p>
+                </div>
+            </div>
+
+            <!-- Player Level & Progress Card (עליית רמה) -->
+            <div class="rounded-2xl p-3.5 bg-gradient-to-br from-gold-500/15 via-obsidian-800/80 to-obsidian-900 border border-gold-400/35">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-10 h-10 rounded-xl bg-gold-400/20 border border-gold-400/50 flex items-center justify-center font-serif font-black text-gold-300 text-lg">
+                            <span id="sidebar-level-num">1</span>
+                        </div>
+                        <div>
+                            <div class="text-xs font-bold text-gold-200 leading-tight">
+                                <span id="sidebar-level-title">מתחיל</span>
+                            </div>
+                            <div class="text-[10px] text-gray-400">רמת שחקן</div>
+                        </div>
+                    </div>
+                    <div class="text-left">
+                        <div class="text-xs font-bold text-emerald-300 leading-tight">
+                            <span id="sidebar-total-wins">0</span>
+                        </div>
+                        <div class="text-[10px] text-gray-400">ניצחונות</div>
+                    </div>
+                </div>
+                <div class="w-full h-2 rounded-full bg-obsidian-950 overflow-hidden border border-white/10">
+                    <div id="sidebar-xp-bar" class="h-full bg-gradient-to-l from-gold-300 to-gold-500 transition-all duration-500" style="width: 20%"></div>
+                </div>
+                <div class="flex justify-between items-center mt-1.5 text-[10px] text-gray-400">
+                    <span>כל ניצחון מעלה רמה (+1)</span>
+                    <span id="sidebar-next-goal" class="text-gold-300 font-medium">רמה הבאה: 2</span>
+                </div>
+            </div>
+
+            <!-- Category 1: AI Levels (שחקן נגד מחשב) -->
+            <div class="glass-card rounded-2xl p-3">
+                <div class="flex items-center gap-2 mb-2.5">
+                    <svg viewBox="0 0 24 24" class="w-4 h-4 text-gold-400" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+                    <h2 class="text-xs font-bold text-gold-300 uppercase tracking-wide">שחקן נגד מחשב</h2>
+                </div>
+                <div id="ai-levels-list" class="flex flex-col gap-1.5">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Category 1B: Timed Chess vs AI (שחמט על זמן — על רמות) -->
+            <div class="glass-card rounded-2xl p-3">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-2">
+                        <svg viewBox="0 0 24 24" class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3L2 6M22 6l-3-3M12 5V2"/></svg>
+                        <h2 class="text-xs font-bold text-amber-300 uppercase tracking-wide">שחמט על זמן (על רמות)</h2>
+                    </div>
+                    <span id="timed-level-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 font-bold">רמה 1</span>
+                </div>
+                <p class="text-[11px] text-gray-400 mb-2">בחר זמן משחק נגד המחשב ברמה הנוכחית:</p>
+                <div class="grid grid-cols-5 gap-1">
+                    <button onclick="startTimedAiGame(0)" class="py-2 px-0.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-500/35 text-emerald-200 text-[10px] font-bold transition">ללא זמן</button>
+                    <button onclick="startTimedAiGame(180)" class="py-2 px-0.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/30 border border-amber-500/35 text-amber-200 text-[10px] font-bold transition">3 דק'</button>
+                    <button onclick="startTimedAiGame(300)" class="py-2 px-0.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/30 border border-amber-500/35 text-amber-200 text-[10px] font-bold transition">5 דק'</button>
+                    <button onclick="startTimedAiGame(600)" class="py-2 px-0.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/30 border border-amber-500/35 text-amber-200 text-[10px] font-bold transition">10 דק'</button>
+                    <button onclick="startTimedAiGame(900)" class="py-2 px-0.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/30 border border-amber-500/35 text-amber-200 text-[10px] font-bold transition">15 דק'</button>
+                </div>
+            </div>
+
+            <!-- Category 2: Local 2-Player (שחק עם חברים באותו מחשב) -->
+            <div class="glass-card rounded-2xl p-3">
+                <div class="flex items-center gap-2 mb-2">
+                    <svg viewBox="0 0 24 24" class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    <h2 class="text-xs font-bold text-emerald-300 uppercase tracking-wide">שחק עם חברים באותו מחשב</h2>
+                </div>
+                <p class="text-[11px] text-gray-400 mb-2">בחר קצב זמן והתחל משחק מקומי:</p>
+                <div class="grid grid-cols-3 gap-1.5">
+                    <button onclick="startLocalGame(0)" class="py-2 px-1 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-200 text-[11px] font-bold transition">ללא הגבלה</button>
+                    <button onclick="startLocalGame(180)" class="py-2 px-1 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-200 text-[11px] font-bold transition">בליץ 3+2</button>
+                    <button onclick="startLocalGame(600)" class="py-2 px-1 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-sky-200 text-[11px] font-bold transition">מהיר 10+0</button>
+                </div>
+            </div>
+
+            <!-- Category 3: Puzzles (חידות שחמט) -->
+            <div class="glass-card rounded-2xl p-3">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-2">
+                        <svg viewBox="0 0 24 24" class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        <h2 class="text-xs font-bold text-purple-300 uppercase tracking-wide">חידות שחמט</h2>
+                    </div>
+                    <span id="puzzle-counter-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-200">1/3</span>
+                </div>
+                <button onclick="startPuzzleMode()" class="w-full py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/40 text-purple-200 text-xs font-bold transition">
+                    פתור חידת מט ב-1
+                </button>
+            </div>
+
+            <!-- Board Themes -->
+            <div class="glass-card rounded-2xl p-3">
+                <div class="text-[11px] font-bold text-gray-300 mb-2">עיצוב הלוח (SVG)</div>
+                <div class="grid grid-cols-4 gap-1.5">
+                    <button onclick="selectTheme('wood', this)" class="theme-btn active flex flex-col items-center gap-1 p-1.5 rounded-xl border border-white/15 bg-obsidian-900 transition">
+                        <span class="w-6 h-6 rounded-md overflow-hidden grid grid-cols-2 grid-rows-2 border border-white/20">
+                            <span class="bg-[#F0D9B5]"></span><span class="bg-[#B58863]"></span>
+                            <span class="bg-[#B58863]"></span><span class="bg-[#F0D9B5]"></span>
+                        </span>
+                        <span class="text-[10px] text-gray-300">עץ</span>
+                    </button>
+                    <button onclick="selectTheme('emerald', this)" class="theme-btn flex flex-col items-center gap-1 p-1.5 rounded-xl border border-white/15 bg-obsidian-900 transition">
+                        <span class="w-6 h-6 rounded-md overflow-hidden grid grid-cols-2 grid-rows-2 border border-white/20">
+                            <span class="bg-[#EEEED2]"></span><span class="bg-[#769656]"></span>
+                            <span class="bg-[#769656]"></span><span class="bg-[#EEEED2]"></span>
+                        </span>
+                        <span class="text-[10px] text-gray-300">ברקת</span>
+                    </button>
+                    <button onclick="selectTheme('ocean', this)" class="theme-btn flex flex-col items-center gap-1 p-1.5 rounded-xl border border-white/15 bg-obsidian-900 transition">
+                        <span class="w-6 h-6 rounded-md overflow-hidden grid grid-cols-2 grid-rows-2 border border-white/20">
+                            <span class="bg-[#DCE8F2]"></span><span class="bg-[#4B7399]"></span>
+                            <span class="bg-[#4B7399]"></span><span class="bg-[#DCE8F2]"></span>
+                        </span>
+                        <span class="text-[10px] text-gray-300">אוקיינוס</span>
+                    </button>
+                    <button onclick="selectTheme('marble', this)" class="theme-btn flex flex-col items-center gap-1 p-1.5 rounded-xl border border-white/15 bg-obsidian-900 transition">
+                        <span class="w-6 h-6 rounded-md overflow-hidden grid grid-cols-2 grid-rows-2 border border-white/20">
+                            <span class="bg-[#E2E8F0]"></span><span class="bg-[#475569]"></span>
+                            <span class="bg-[#475569]"></span><span class="bg-[#E2E8F0]"></span>
+                        </span>
+                        <span class="text-[10px] text-gray-300">שיש</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="grid grid-cols-3 gap-2 pt-1 mt-auto">
+                <button onclick="toggleMute()" id="mute-btn" class="flex flex-col items-center justify-center py-2 rounded-xl bg-obsidian-900 hover:bg-obsidian-800 border border-white/10 text-gray-300 text-[10px] gap-1 transition">
+                    <svg id="sound-on-icon" viewBox="0 0 24 24" class="w-4 h-4 text-gold-400" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                    <svg id="sound-off-icon" viewBox="0 0 24 24" class="w-4 h-4 text-gray-500 hidden" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+                    צליל
+                </button>
+                <button onclick="flipBoard()" class="flex flex-col items-center justify-center py-2 rounded-xl bg-obsidian-900 hover:bg-obsidian-800 border border-white/10 text-gray-300 text-[10px] gap-1 transition">
+                    <svg viewBox="0 0 24 24" class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                    הפוך לוח
+                </button>
+                <button onclick="restartCurrentGame()" class="flex flex-col items-center justify-center py-2 rounded-xl bg-gold-400/15 hover:bg-gold-400/25 border border-gold-400/35 text-gold-300 text-[10px] font-bold gap-1 transition">
+                    <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                    משחק חדש
+                </button>
+            </div>
+        </aside>
+
+        <!-- =======================================================
+             MAIN GAME AREA (הלוח, כפתור רמז, איומים ומהלכים)
+        ======================================================== -->
+        <main class="flex-1 flex flex-col gap-4 min-w-0">
+            
+            <!-- Top Game Toolbar -->
+            <header class="glass-panel rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div id="turn-dot" class="w-3.5 h-3.5 rounded-full bg-white border-2 border-gold-400 shadow-[0_0_8px_rgba(255,255,255,0.6)]"></div>
+                    <div>
+                        <h2 id="game-mode-title" class="text-sm sm:text-base font-bold text-gold-300 leading-tight">נגד המחשב — רמה 1 (מתחיל)</h2>
+                        <span id="game-status-text" class="text-xs text-gray-300">תור הלבן</span>
+                    </div>
+                </div>
+
+                <!-- Key Tactical Controls: HINT + THREAT TOGGLE + UNDO -->
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button onclick="showHint()" class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-l from-amber-500 to-gold-400 hover:brightness-110 text-obsidian-950 font-bold text-xs shadow-lg transition active:scale-95">
+                        <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.74V17h8v-2.26A7 7 0 0 0 12 2z"/></svg>
+                        רמז (מה כדאי לי?)
+                    </button>
+
+                    <button onclick="toggleThreats()" id="threat-toggle-btn" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-500/20 border border-red-500/50 text-red-200 text-xs font-bold transition">
+                        <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></span>
+                        סימון איומים: פעיל
+                    </button>
+
+                    <button onclick="undoMove()" title="בטל מהלך" class="flex items-center gap-1 px-3 py-2 rounded-xl bg-obsidian-900 hover:bg-obsidian-800 border border-white/10 text-gray-200 text-xs font-medium transition">
+                        <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+                        בטל
+                    </button>
+
+                    <button onclick="resignGame()" title="פרוש מהמשחק" class="flex items-center gap-1 px-3 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 border border-rose-500/40 text-rose-200 text-xs font-bold transition">
+                        <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                        פרישה
+                    </button>
+                </div>
+            </header>
+
+            <!-- Board & Side Move History -->
+            <div class="flex flex-col xl:flex-row items-center xl:items-start justify-center gap-5 flex-1">
+                
+                <!-- Center Board Column -->
+                <div class="w-full max-w-[610px] flex flex-col gap-2.5">
+                    
+                    <!-- Top Player Bar -->
+                    <div class="glass-panel rounded-xl px-4 py-2 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div id="top-avatar" class="w-8 h-8 rounded-lg bg-obsidian-950 border border-white/20 flex items-center justify-center text-base">♚</div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span id="top-player-name" class="text-sm font-bold text-white">מחשב (רמה 1)</span>
+                                    <span id="top-material-adv" class="text-xs font-bold text-gold-400"></span>
+                                </div>
+                                <div id="top-captured" class="flex items-center gap-0.5 h-4"></div>
+                            </div>
+                        </div>
+                        <div id="top-clock" class="hidden font-mono text-base font-bold px-3 py-1 rounded-lg bg-obsidian-950 border border-white/15 tracking-wider">03:00</div>
+                    </div>
+
+                    <!-- 100% Inline SVG Chess Board -->
+                    <div class="relative w-full aspect-square rounded-2xl overflow-hidden shadow-[0_22px_55px_rgba(0,0,0,0.85)] border-[5px] border-obsidian-800 bg-obsidian-950">
+                        <svg id="chess-board-svg" viewBox="0 0 800 800" class="w-full h-full block touch-manipulation">
+                            <!-- Rendered via JS -->
+                        </svg>
+                    </div>
+
+                    <!-- Bottom Player Bar -->
+                    <div class="glass-panel rounded-xl px-4 py-2 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div id="bottom-avatar" class="w-8 h-8 rounded-lg bg-gray-100 text-obsidian-950 border border-gold-400/60 flex items-center justify-center text-base">♔</div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span id="bottom-player-name" class="text-sm font-bold text-white">אתה (לבן)</span>
+                                    <span id="bottom-material-adv" class="text-xs font-bold text-gold-400"></span>
+                                </div>
+                                <div id="bottom-captured" class="flex items-center gap-0.5 h-4"></div>
+                            </div>
+                        </div>
+                        <div id="bottom-clock" class="hidden font-mono text-base font-bold px-3 py-1 rounded-lg bg-obsidian-950 border border-white/15 tracking-wider">03:00</div>
+                    </div>
+
+                    <!-- Hint Banner (Appears when Hint is requested) -->
+                    <div id="hint-banner" class="hidden rounded-2xl px-4 py-3 bg-gradient-to-l from-amber-500/20 to-gold-400/10 border border-gold-400/50 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-8 h-8 rounded-xl bg-gold-400/20 flex items-center justify-center text-gold-300 text-base">💡</span>
+                            <span id="hint-text" class="text-xs sm:text-sm font-bold text-gold-200"></span>
+                        </div>
+                        <button onclick="clearHint()" class="text-xs text-gray-400 hover:text-white px-2 py-1">סגור</button>
+                    </div>
+
+                    <!-- Puzzle Banner (Only in Puzzle Mode) -->
+                    <div id="puzzle-banner" class="hidden rounded-2xl px-4 py-3 bg-purple-950/40 border border-purple-400/40 flex items-center justify-between gap-3">
+                        <div>
+                            <div id="puzzle-title" class="text-sm font-bold text-purple-200">מט ב-1</div>
+                            <div id="puzzle-desc" class="text-xs text-gray-300">מצא את המהלך המנצח!</div>
+                        </div>
+                        <button onclick="nextPuzzle()" class="px-3 py-1.5 rounded-xl bg-purple-500/30 hover:bg-purple-500/45 border border-purple-400/40 text-purple-100 text-xs font-bold shrink-0">לפאזל הבא ←</button>
+                    </div>
+                </div>
+
+                <!-- Right/Left Move History Column -->
+                <div class="w-full xl:w-64 glass-panel rounded-2xl p-4 flex flex-col h-[280px] xl:h-[620px]">
+                    <div class="flex items-center justify-between mb-3 pb-2 border-b border-white/10">
+                        <h3 class="text-xs font-bold text-gold-300 uppercase tracking-wide">היסטוריית מהלכים</h3>
+                        <span id="move-count-badge" class="text-[11px] text-gray-400">0</span>
+                    </div>
+                    <div id="move-history-list" class="flex-1 overflow-y-auto custom-scroll pr-1 text-xs font-mono space-y-1">
+                        <div class="text-center text-gray-500 text-xs py-10">התחל לשחק כדי לראות מהלכים</div>
+                    </div>
+
+                    <!-- Post-Game Side Panel (מופיע בצד הלוח לאחר סיום המשחק לצפייה בתמונת הסיום) -->
+                    <div id="postgame-side-panel" class="hidden mt-3 pt-3 border-t border-gold-400/40 flex flex-col gap-2">
+                        <div class="text-center mb-0.5">
+                            <div id="postgame-side-title" class="text-sm font-black text-gold-300 leading-tight">תמונת סיום</div>
+                            <div id="postgame-side-subtitle" class="text-[11px] text-gray-300 mt-0.5">בחן את הלוח והבן את המהלך האחרון</div>
+                        </div>
+                        <button onclick="restartCurrentGame()" class="w-full py-2 rounded-xl bg-gradient-to-l from-gold-500 to-gold-400 text-obsidian-950 font-bold text-xs hover:brightness-110 transition">
+                            משחק מחדש / שחק שוב
+                        </button>
+                        <div id="postgame-level-controls" class="grid grid-cols-2 gap-1.5">
+                            <button id="postgame-up-btn" onclick="changeAiLevelBy(1)" class="py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-200 font-bold text-[11px] transition">
+                                עלה רמה ↑
+                            </button>
+                            <button id="postgame-down-btn" onclick="changeAiLevelBy(-1)" class="py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 font-bold text-[11px] transition">
+                                רד רמה ↓
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 mt-2 border-t border-white/10 text-[11px] text-gray-400 flex items-center gap-2">
+                        <span class="w-3 h-3 rounded bg-red-500/60 border border-red-400 shrink-0"></span>
+                        <span>ריבוע אדום = כלי שלך מאוים</span>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- =======================================================
+         PAWN PROMOTION MODAL (הכתרת חייל)
+    ======================================================== -->
+    <div id="promotion-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-panel rounded-2xl p-6 max-w-sm w-full text-center border-gold-400/50 shadow-2xl">
+            <h3 class="font-serif text-2xl font-bold text-gold-300 mb-2">הכתרת חייל</h3>
+            <p class="text-xs text-gray-300 mb-5">בחר את הכלי החדש שלך:</p>
+            <div id="promotion-options" class="grid grid-cols-4 gap-3"></div>
+        </div>
+    </div>
+
+    <!-- =======================================================
+         VICTORY & LEVEL UP MODAL (ניצחון ועליית רמה)
+    ======================================================== -->
+    <div id="gameover-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-panel rounded-3xl p-7 sm:p-8 max-w-md w-full text-center border-gold-400/60 shadow-2xl gold-glow">
+            <!-- Trophy SVG -->
+            <div id="gameover-svg-wrap" class="w-20 h-20 mx-auto mb-4 rounded-2xl bg-gold-400/15 border border-gold-400/50 flex items-center justify-center p-3">
+                <svg viewBox="0 0 24 24" class="w-full h-full text-gold-300" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+                    <path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+                    <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+                    <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" fill="rgba(212,175,55,0.2)"/>
+                </svg>
+            </div>
+            
+            <div id="levelup-badge" class="hidden inline-block px-3 py-1 mb-3 rounded-full bg-gold-400/20 border border-gold-400 text-gold-200 text-xs font-black tracking-wide">
+                +1 רמה! עלית לרמה <span id="new-level-num">2</span>
+            </div>
+
+            <h2 id="gameover-title" class="font-serif text-3xl font-black text-gold-300 mb-2">שחמט! ניצחת</h2>
+            <p id="gameover-subtitle" class="text-gray-300 text-sm mb-6">כל הכבוד, הפגנת שליטה מעולה בלוח.</p>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <button id="gameover-primary-btn" onclick="handleGameOverPrimary()" class="flex-1 py-3 rounded-xl bg-gradient-to-l from-gold-500 to-gold-400 text-obsidian-950 font-bold text-sm hover:brightness-110 transition">
+                    המשך לרמה הבאה
+                </button>
+                <button onclick="viewFinalBoard()" class="flex-1 py-3 rounded-xl bg-sky-500/20 border border-sky-400/50 text-sky-200 font-bold text-sm hover:bg-sky-500/30 transition">
+                    ראה תמונת סיום
+                </button>
+                <button onclick="restartCurrentGame()" class="flex-1 py-3 rounded-xl bg-obsidian-900 border border-white/15 text-white font-bold text-sm hover:bg-obsidian-800 transition">
+                    משחק מחדש
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =======================================================
+         JAVASCRIPT CHESS ENGINE, AI, THREATS & HINT SYSTEM
+    ======================================================== -->
+    <script>
+        /* ----------------------------------------
+           1. INLINE SVG PIECES & NAMES
+        ----------------------------------------- */
+        const PIECE_SVGS = {
+            w: {
+                k: <g fill="#f8fafc" stroke="#1e293b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 11.63V6M20 8h5"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z"/><path d="M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0" fill="none"/></g>,
+                q: <g fill="#f8fafc" stroke="#1e293b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.2"/><circle cx="14" cy="9" r="2.2"/><circle cx="22.5" cy="8" r="2.2"/><circle cx="31" cy="9" r="2.2"/><circle cx="39" cy="12" r="2.2"/><path d="M9 26c8.5-1.5 21-1.5 27 0l2-12-7 11V11l-5.5 13.5-3-15-3 15-5.5-14V25L7 14l2 12z"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z"/><path d="M11.5 30c3.5-1 18.5-1 22 0M12 33.5c6-1 15-1 21 0" fill="none"/></g>,
+                r: <g fill="#f8fafc" stroke="#1e293b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 39h27v-3H9v3zM12 36v-4h21v4H12zM11 14V9h4v2h5V9h5v2h5V9h4v5"/><path d="M34 14l-3 3H14l-3-3"/><path d="M31 17v12.5H14V17"/><path d="M31 29.5l1.5 2.5h-20l1.5-2.5"/><path d="M11 14h23" fill="none"/></g>,
+                b: <g fill="#f8fafc" stroke="#1e293b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.354.49-2.323.47-3-.5 1.354-1.94 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><circle cx="22.5" cy="8" r="2.5"/><path d="M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5" fill="none"/></g>,
+                n: <g fill="#f8fafc" stroke="#1e293b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21"/><path d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.042-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4.003 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3"/><circle cx="9.5" cy="25.5" r="0.8" fill="#1e293b"/></g>,
+                p: <g fill="#f8fafc" stroke="#1e293b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z"/></g>
+            },
+            b: {
+                k: <g fill="#1e293b" stroke="#cbd5e1" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 11.63V6M20 8h5" stroke="#e2e8f0"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z"/><path d="M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0" fill="none"/></g>,
+                q: <g fill="#1e293b" stroke="#cbd5e1" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.2"/><circle cx="14" cy="9" r="2.2"/><circle cx="22.5" cy="8" r="2.2"/><circle cx="31" cy="9" r="2.2"/><circle cx="39" cy="12" r="2.2"/><path d="M9 26c8.5-1.5 21-1.5 27 0l2-12-7 11V11l-5.5 13.5-3-15-3 15-5.5-14V25L7 14l2 12z"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z"/><path d="M11.5 30c3.5-1 18.5-1 22 0M12 33.5c6-1 15-1 21 0" fill="none"/></g>,
+                r: <g fill="#1e293b" stroke="#cbd5e1" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 39h27v-3H9v3zM12 36v-4h21v4H12zM11 14V9h4v2h5V9h5v2h5V9h4v5"/><path d="M34 14l-3 3H14l-3-3"/><path d="M31 17v12.5H14V17"/><path d="M31 29.5l1.5 2.5h-20l1.5-2.5"/><path d="M11 14h23" fill="none"/></g>,
+                b: <g fill="#1e293b" stroke="#cbd5e1" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.354.49-2.323.47-3-.5 1.354-1.94 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><circle cx="22.5" cy="8" r="2.5"/><path d="M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5" fill="none"/></g>,
+                n: <g fill="#1e293b" stroke="#cbd5e1" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21"/><path d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.042-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4.003 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3"/><circle cx="9.5" cy="25.5" r="0.8" fill="#cbd5e1"/></g>,
+                p: <g fill="#1e293b" stroke="#cbd5e1" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z"/></g>
+            }
+        };
+
+        const PIECE_NAMES_HE = { p: 'חייל', n: 'פרש', b: 'רץ', r: 'צריח', q: 'מלכה', k: 'מלך' };
+        const PIECE_VALUES = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+        const THREAT_COLORS = {
+            k: { fill: '#7f1d1d', stroke: '#450a0a' }, // מלך — אדום כהה מאוד
+            q: { fill: '#b91c1c', stroke: '#7f1d1d' }, // מלכה — אדום כהה
+            r: { fill: '#dc2626', stroke: '#991b1b' }, // צריח — אדום בינוני-כהה
+            b: { fill: '#f87171', stroke: '#ef4444' }, // רץ — אדום בהיר
+            n: { fill: '#f87171', stroke: '#ef4444' }, // פרש — אדום בהיר
+            p: { fill: '#fda4af', stroke: '#fb7185' }  // חייל — כמעט ורוד
+        };
+        const FILES = ['a','b','c','d','e','f','g','h'];
+
+        const BOARD_THEMES = {
+            wood:    { light: '#F0D9B5', dark: '#B58863', highlight: 'rgba(212, 175, 55, 0.55)', lastMove: 'rgba(255, 235, 130, 0.45)', coordLight: '#B58863', coordDark: '#F0D9B5' },
+            emerald: { light: '#EEEED2', dark: '#769656', highlight: 'rgba(255, 215, 0, 0.5)',   lastMove: 'rgba(246, 246, 105, 0.5)', coordLight: '#769656', coordDark: '#EEEED2' },
+            ocean:   { light: '#DCE8F2', dark: '#4B7399', highlight: 'rgba(212, 175, 55, 0.55)', lastMove: 'rgba(125, 211, 252, 0.45)', coordLight: '#4B7399', coordDark: '#DCE8F2' },
+            marble:  { light: '#E2E8F0', dark: '#475569', highlight: 'rgba(212, 175, 55, 0.55)', lastMove: 'rgba(148, 163, 184, 0.55)', coordLight: '#475569', coordDark: '#E2E8F0' }
+        };
+
+        const AI_LEVELS = [
+            { id: 1, name: 'מתחיל',  depth: 0, badge: 'רמה 1' },
+            { id: 2, name: 'קל',     depth: 1, badge: 'רמה 2' },
+            { id: 3, name: 'בינוני', depth: 1, badge: 'רמה 3' },
+            { id: 4, name: 'מאתגר',  depth: 2, badge: 'רמה 4' },
+            { id: 5, name: 'מאסטר',  depth: 2, badge: 'רמה 5' }
+        ];
+
+        const LEVEL_TITLES = ['מתחיל', 'חובב', 'אסטרטג', 'מומחה', 'אמן', 'רב-אמן'];
+
+        const PUZZLES = [
+            { title: "מט הסנדלרים (מט ב-1)", desc: "תור הלבן! מצא את המהלך שמנחית מט מיידי על f7.", fen: "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4" },
+            { title: "מט שורה אחורית (מט ב-1)", desc: "המלך השחור כלוא מאחורי החיילים שלו.", fen: "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1" },
+            { title: "סוללת מלכה ורץ (מט ב-1)", desc: "הרץ והמלכה מכוונים אל g7.", fen: "r1b2rk1/pppp1p1p/6pQ/8/2B5/8/PPPP1PPP/R3K2R w KQ - 0 1" }
+        ];
+
+        /* ----------------------------------------
+           2. PROGRESSION STATE (localStorage)
+        ----------------------------------------- */
+        let playerProgress = { level: 1, totalWins: 0, unlockedAiLevel: 1 };
+        try {
+            const saved = localStorage.getItem('grandmaster_chess_progress_v2');
+            if (saved) playerProgress = { ...playerProgress, ...JSON.parse(saved) };
+        } catch (e) {}
+
+        function saveProgress() {
+            try { localStorage.setItem('grandmaster_chess_progress_v2', JSON.stringify(playerProgress)); } catch (e) {}
+        }
+
+        function getPlayerTitle(lvl) {
+            return LEVEL_TITLES[Math.min(lvl - 1, LEVEL_TITLES.length - 1)];
+        }
+
+        /* ----------------------------------------
+           3. AUDIO SYNTHESIS (Web Audio API)
+        ----------------------------------------- */
+        let audioCtx = null;
+        let isMuted = false;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) audioCtx = new AC();
+            }
+        }
+
+        function playSound(type) {
+            if (isMuted) return;
+            initAudio();
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime;
+
+            const beep = (freq, endFreq, dur, wave = 'sine', vol = 0.16, delay = 0) => {
+                const osc = audioCtx.createOscillator();
+                const g = audioCtx.createGain();
+                osc.type = wave;
+                osc.frequency.setValueAtTime(freq, now + delay);
+                if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + delay + dur);
+                g.gain.setValueAtTime(vol, now + delay);
+                g.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
+                osc.connect(g); g.connect(audioCtx.destination);
+                osc.start(now + delay); osc.stop(now + delay + dur + 0.02);
+            };
+
+            if (type === 'move') beep(270, 120, 0.08, 'sine', 0.18);
+            else if (type === 'capture') beep(190, 55, 0.12, 'triangle', 0.28);
+            else if (type === 'check') beep(540, 320, 0.2, 'sawtooth', 0.14);
+            else if (type === 'hint') { beep(660, null, 0.14, 'sine', 0.14, 0); beep(880, null, 0.22, 'sine', 0.12, 0.09); }
+            else if (type === 'win') {
+                [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => beep(f, null, 0.35, 'triangle', 0.16, i * 0.11));
+            }
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            document.getElementById('sound-on-icon').classList.toggle('hidden', isMuted);
+            document.getElementById('sound-off-icon').classList.toggle('hidden', !isMuted);
+        }
+
+        /* ----------------------------------------
+           4. GAME STATE VARIABLES
+        ----------------------------------------- */
+        let currentTheme = 'wood';
+        let gameMode = 'ai'; // 'ai' | 'local' | 'puzzle'
+        let currentAiLevel = 1;
+        let localTimeControl = 0; // seconds (0 = unlimited, 180 = blitz, 600 = rapid)
+        let currentPuzzleIndex = 0;
+        let showThreats = true;
+
+        let board = [];
+        let turn = 'w';
+        let selectedSquare = null;
+        let legalMovesForSelected = [];
+        let lastMove = null;
+        let hintMove = null;
+        let castlingRights = { wK: true, wQ: true, bK: true, bQ: true };
+        let enPassantTarget = null;
+        let historyStack = [];
+        let moveLog = [];
+        let capturedPieces = { w: [], b: [] };
+        let isFlipped = false;
+        let gameOver = false;
+        let aiThinking = false;
+        let pendingPromotion = null;
+
+        let clockWhite = 0, clockBlack = 0, clockInterval = null;
+
+        /* ----------------------------------------
+           5. SIDEBAR & NAVIGATION RENDERING
+        ----------------------------------------- */
+        function renderSidebar() {
+            // Level Card
+            document.getElementById('sidebar-level-num').textContent = playerProgress.level;
+            document.getElementById('sidebar-level-title').textContent = getPlayerTitle(playerProgress.level);
+            document.getElementById('sidebar-total-wins').textContent = playerProgress.totalWins;
+            document.getElementById('sidebar-next-goal').textContent = רמה הבאה: ${playerProgress.level + 1};
+            const barPct = Math.min(100, (playerProgress.level % 5 === 0 ? 100 : (playerProgress.level % 5) * 20));
+            document.getElementById('sidebar-xp-bar').style.width = ${barPct}%;
+
+            // AI Levels List
+            const listEl = document.getElementById('ai-levels-list');
+            listEl.innerHTML = AI_LEVELS.map(lvl => {
+                const isActive = (gameMode === 'ai' && currentAiLevel === lvl.id);
+                const isCompleted = playerProgress.unlockedAiLevel > lvl.id;
+                const isUnlocked = lvl.id <= playerProgress.unlockedAiLevel;
+                return `
+                <button onclick="startAiLevel(${lvl.id})" class="level-item ${isActive ? 'active' : ''} w-full flex items-center justify-between px-3 py-2 rounded-xl border border-white/10 bg-obsidian-900/70 hover:border-gold-400/50 transition text-right">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${isActive ? 'bg-gold-400 text-obsidian-950' : 'bg-white/10 text-gray-200'}">${lvl.badge}</span>
+                        <span class="text-xs font-bold ${isActive ? 'text-gold-200' : 'text-gray-200'}">${lvl.name}</span>
+                    </div>
+                    <span class="text-xs">
+                        ${isCompleted ? '<span class="text-emerald-400 font-bold">✓ הושלם</span>' : (isUnlocked ? '<span class="text-gold-400">שחק ←</span>' : '<span class="text-gray-500">זמין</span>')}
+                    </span>
+                </button>`;
+            }).join('');
+
+            document.getElementById('puzzle-counter-badge').textContent = ${currentPuzzleIndex + 1}/${PUZZLES.length};
+            const timedBadge = document.getElementById('timed-level-badge');
+            if (timedBadge) timedBadge.textContent = רמה ${currentAiLevel};
+        }
+
+        function startAiLevel(levelId) {
+            gameMode = 'ai';
+            currentAiLevel = levelId;
+            // אם המשתמש כבר במצב על זמן, נשמור את בחירת הזמן כשמחליפים רמה
+            const timeLabel = localTimeControl > 0 ? ` — ${Math.floor(localTimeControl / 60)} דק'` : '';
+            const info = AI_LEVELS.find(l => l.id === levelId) || AI_LEVELS[0];
+            document.getElementById('game-mode-title').textContent = נגד המחשב — ${info.badge} (${info.name})${timeLabel};
+            document.getElementById('top-player-name').textContent = מחשב (${info.badge});
+            document.getElementById('bottom-player-name').textContent = אתה (רמה ${playerProgress.level});
+            document.getElementById('puzzle-banner').classList.add('hidden');
+            restartCurrentGame();
+            renderSidebar();
+        }
+
+        function startTimedAiGame(seconds) {
+            gameMode = 'ai';
+            localTimeControl = seconds;
+            const info = AI_LEVELS.find(l => l.id === currentAiLevel) || AI_LEVELS[0];
+            if (seconds === 0) {
+                document.getElementById('game-mode-title').textContent = נגד המחשב (ללא זמן) — ${info.badge} (${info.name});
+            } else {
+                const mins = Math.floor(seconds / 60);
+                document.getElementById('game-mode-title').textContent = שחמט על זמן (${mins} דק') — ${info.badge} (${info.name});
+            }
+            document.getElementById('top-player-name').textContent = מחשב (${info.badge});
+            document.getElementById('bottom-player-name').textContent = אתה (רמה ${playerProgress.level});
+            document.getElementById('puzzle-banner').classList.add('hidden');
+            restartCurrentGame();
+            renderSidebar();
+        }
+
+        function startLocalGame(seconds) {
+            gameMode = 'local';
+            localTimeControl = seconds;
+            const label = seconds === 0 ? 'ללא הגבלה' : (seconds === 180 ? 'בליץ 3+2' : 'מהיר 10+0');
+            document.getElementById('game-mode-title').textContent = משחק עם חברים (${label});
+            document.getElementById('top-player-name').textContent = 'שחקן 2 (שחור)';
+            document.getElementById('bottom-player-name').textContent = 'שחקן 1 (לבן)';
+            document.getElementById('puzzle-banner').classList.add('hidden');
+            restartCurrentGame();
+            renderSidebar();
+        }
+
+        function startPuzzleMode() {
+            gameMode = 'puzzle';
+            localTimeControl = 0;
+            document.getElementById('game-mode-title').textContent = 'חידות שחמט יומיות';
+            document.getElementById('top-player-name').textContent = 'אתגר המלך';
+            document.getElementById('bottom-player-name').textContent = 'אתה (לבן)';
+            document.getElementById('puzzle-banner').classList.remove('hidden');
+            restartCurrentGame();
+            renderSidebar();
+        }
+
+        function nextPuzzle() {
+            currentPuzzleIndex = (currentPuzzleIndex + 1) % PUZZLES.length;
+            restartCurrentGame();
+            renderSidebar();
+        }
+
+        function selectTheme(theme, btn) {
+            currentTheme = theme;
+            document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderBoard();
+        }
+
+        function toggleThreats() {
+            showThreats = !showThreats;
+            const btn = document.getElementById('threat-toggle-btn');
+            if (showThreats) {
+                btn.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-500/20 border border-red-500/50 text-red-200 text-xs font-bold transition';
+                btn.innerHTML = <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></span>סימון איומים: פעיל;
+            } else {
+                btn.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl bg-obsidian-900 border border-white/15 text-gray-400 text-xs font-bold transition';
+                btn.innerHTML = <span class="w-2.5 h-2.5 rounded-full bg-gray-600"></span>סימון איומים: כבוי;
+            }
+            renderBoard();
+        }
+
+        /* ----------------------------------------
+           6. GAME LIFECYCLE & FEN LOADER
+        ----------------------------------------- */
+        function restartCurrentGame() {
+            stopClock();
+            document.getElementById('gameover-modal').classList.add('hidden');
+            document.getElementById('promotion-modal').classList.add('hidden');
+            document.getElementById('postgame-side-panel').classList.add('hidden');
+            clearHint(false);
+
+            selectedSquare = null;
+            legalMovesForSelected = [];
+            lastMove = null;
+            historyStack = [];
+            moveLog = [];
+            capturedPieces = { w: [], b: [] };
+            gameOver = false;
+            aiThinking = false;
+            pendingPromotion = null;
+            isFlipped = false;
+
+            if (gameMode === 'puzzle') {
+                const p = PUZZLES[currentPuzzleIndex];
+                loadFEN(p.fen);
+                document.getElementById('puzzle-title').textContent = p.title;
+                document.getElementById('puzzle-desc').textContent = p.desc;
+            } else {
+                loadFEN("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
+            }
+
+            const showClock = localTimeControl > 0;
+            document.getElementById('top-clock').classList.toggle('hidden', !showClock);
+            document.getElementById('bottom-clock').classList.toggle('hidden', !showClock);
+            if (showClock) {
+                clockWhite = localTimeControl;
+                clockBlack = localTimeControl;
+                updateClockUI();
+                startClock();
+            }
+
+            updateHUD();
+            renderBoard();
+        }
+
+        function loadFEN(fen) {
+            const parts = fen.split(' ');
+            const rows = parts[0].split('/');
+            board = Array.from({ length: 8 }, () => Array(8).fill(null));
+            for (let r = 0; r < 8; r++) {
+                let c = 0;
+                for (const ch of rows[r]) {
+                    if (ch >= '1' && ch <= '8') {
+                        c += parseInt(ch, 10);
+                    } else {
+                        const color = ch === ch.toUpperCase() ? 'w' : 'b';
+                        board[r][c] = { color, type: ch.toLowerCase() };
+                        c++;
+                    }
+                }
+            }
+            turn = parts[1] || 'w';
+            const cast = parts[2] || '-';
+            castlingRights = { wK: cast.includes('K'), wQ: cast.includes('Q'), bK: cast.includes('k'), bQ: cast.includes('q') };
+            enPassantTarget = null;
+        }
+
+        /* ----------------------------------------
+           7. CLOCKS
+        ----------------------------------------- */
+        function startClock() {
+            stopClock();
+            clockInterval = setInterval(() => {
+                if (gameOver) return stopClock();
+                if (turn === 'w') {
+                    clockWhite--;
+                    if (clockWhite <= 0) { clockWhite = 0; endGame('זמן נגמר!', 'השחור ניצח בזמן.', false); }
+                } else {
+                    clockBlack--;
+                    if (clockBlack <= 0) { clockBlack = 0; endGame('זמן נגמר!', 'הלבן ניצח בזמן.', false); }
+                }
+                updateClockUI();
+            }, 1000);
+        }
+        function stopClock() { if (clockInterval) { clearInterval(clockInterval); clockInterval = null; } }
+        function fmtTime(s) { return ${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}; }
+        function updateClockUI() {
+            const top = document.getElementById('top-clock');
+            const bot = document.getElementById('bottom-clock');
+            top.textContent = fmtTime(isFlipped ? clockWhite : clockBlack);
+            bot.textContent = fmtTime(isFlipped ? clockBlack : clockWhite);
+            top.classList.toggle('border-gold-400', isFlipped ? turn === 'w' : turn === 'b');
+            bot.classList.toggle('border-gold-400', isFlipped ? turn === 'b' : turn === 'w');
+        }
+
+        /* ----------------------------------------
+           8. FULL CHESS RULES & THREAT DETECTION
+        ----------------------------------------- */
+        function cloneBoard(b) { return b.map(r => r.map(c => c ? { ...c } : null)); }
+
+        function findKing(b, color) {
+            if (!b || b.length < 8) return null;
+            for (let r = 0; r < 8; r++)
+                for (let c = 0; c < 8; c++)
+                    if (b[r][c] && b[r][c].color === color && b[r][c].type === 'k') return [r, c];
+            return null;
+        }
+
+        function isSquareAttacked(b, tr, tc, attackerColor) {
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    const p = b[r][c];
+                    if (p && p.color === attackerColor) {
+                        const moves = getPseudoMoves(b, r, c, castlingRights, null, true);
+                        if (moves.some(m => m.to[0] === tr && m.to[1] === tc)) return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        function isInCheck(b, color) {
+            const k = findKing(b, color);
+            return k ? isSquareAttacked(b, k[0], k[1], color === 'w' ? 'b' : 'w') : false;
+        }
+
+        function getPseudoMoves(b, r, c, castle, epTarget, attackOnly = false) {
+            const p = b[r][c];
+            if (!p) return [];
+            const moves = [];
+            const color = p.color;
+            const opp = color === 'w' ? 'b' : 'w';
+            const inB = (nr, nc) => nr >= 0 && nr < 8 && nc >= 0 && nc < 8;
+
+            if (p.type === 'p') {
+                const dir = color === 'w' ? -1 : 1;
+                const startRow = color === 'w' ? 6 : 1;
+                if (!attackOnly && inB(r + dir, c) && !b[r + dir][c]) {
+                    moves.push({ from: [r, c], to: [r + dir, c] });
+                    if (r === startRow && !b[r + 2 * dir][c])
+                        moves.push({ from: [r, c], to: [r + 2 * dir, c], isDoublePawn: true });
+                }
+                for (const dc of [-1, 1]) {
+                    const nr = r + dir, nc = c + dc;
+                    if (inB(nr, nc)) {
+                        if (attackOnly) moves.push({ from: [r, c], to: [nr, nc] });
+                        else if (b[nr][nc] && b[nr][nc].color === opp) moves.push({ from: [r, c], to: [nr, nc] });
+                        else if (epTarget && epTarget[0] === nr && epTarget[1] === nc) moves.push({ from: [r, c], to: [nr, nc], isEnPassant: true });
+                    }
+                }
+            } else if (p.type === 'n') {
+                [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]].forEach(([dr, dc]) => {
+                    const nr = r + dr, nc = c + dc;
+                    if (inB(nr, nc) && (!b[nr][nc] || b[nr][nc].color === opp)) moves.push({ from: [r, c], to: [nr, nc] });
+                });
+            } else if (p.type === 'b' || p.type === 'r' || p.type === 'q') {
+                const dirs = [];
+                if (p.type !== 'r') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+                if (p.type !== 'b') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+                dirs.forEach(([dr, dc]) => {
+                    let nr = r + dr, nc = c + dc;
+                    while (inB(nr, nc)) {
+                        if (!b[nr][nc]) moves.push({ from: [r, c], to: [nr, nc] });
+                        else {
+                            if (b[nr][nc].color === opp) moves.push({ from: [r, c], to: [nr, nc] });
+                            break;
+                        }
+                        nr += dr; nc += dc;
+                    }
+                });
+            } else if (p.type === 'k') {
+                for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+                    if (!dr && !dc) continue;
+                    const nr = r + dr, nc = c + dc;
+                    if (inB(nr, nc) && (!b[nr][nc] || b[nr][nc].color === opp)) moves.push({ from: [r, c], to: [nr, nc] });
+                }
+                if (!attackOnly && !isInCheck(b, color)) {
+                    const hr = color === 'w' ? 7 : 0;
+                    if (r === hr && c === 4) {
+                        const kR = color === 'w' ? castle.wK : castle.bK;
+                        const qR = color === 'w' ? castle.wQ : castle.bQ;
+                        if (kR && !b[hr][5] && !b[hr][6] && !isSquareAttacked(b, hr, 5, opp) && !isSquareAttacked(b, hr, 6, opp))
+                            moves.push({ from: [r, c], to: [hr, 6], isCastle: 'K' });
+                        if (qR && !b[hr][3] && !b[hr][2] && !b[hr][1] && !isSquareAttacked(b, hr, 3, opp) && !isSquareAttacked(b, hr, 2, opp))
+                            moves.push({ from: [r, c], to: [hr, 2], isCastle: 'Q' });
+                    }
+                }
+            }
+            return moves;
+        }
+
+        function applyMoveToBoard(b, move, promo = 'q') {
+            const [fr, fc] = move.from, [tr, tc] = move.to;
+            const piece = b[fr][fc];
+            b[tr][tc] = piece; b[fr][fc] = null;
+            if (move.isEnPassant) b[piece.color === 'w' ? tr + 1 : tr - 1][tc] = null;
+            if (move.isCastle === 'K') { b[tr][5] = b[tr][7]; b[tr][7] = null; }
+            if (move.isCastle === 'Q') { b[tr][3] = b[tr][0]; b[tr][0] = null; }
+            if (piece.type === 'p' && (tr === 0 || tr === 7)) b[tr][tc] = { color: piece.color, type: promo };
+        }
+
+        function getLegalMoves(b, r, c, castle, ep) {
+            const p = b[r][c];
+            if (!p) return [];
+            return getPseudoMoves(b, r, c, castle, ep).filter(m => {
+                const nb = cloneBoard(b);
+                applyMoveToBoard(nb, m);
+                return !isInCheck(nb, p.color);
+            });
+        }
+
+        function getAllLegalMoves(b, color, castle, ep) {
+            const all = [];
+            for (let r = 0; r < 8; r++)
+                for (let c = 0; c < 8; c++)
+                    if (b[r][c] && b[r][c].color === color)
+                        all.push(...getLegalMoves(b, r, c, castle, ep));
+            return all;
+        }
+
+        /* ----------------------------------------
+           9. MOVE EXECUTION, AI & HINT SYSTEM
+        ----------------------------------------- */
+        function executeMove(move, promoType = null) {
+            const [fr, fc] = move.from, [tr, tc] = move.to;
+            const moving = board[fr][fc];
+
+            if (moving.type === 'p' && (tr === 0 || tr === 7) && !promoType) {
+                pendingPromotion = move;
+                openPromotionModal(moving.color);
+                return;
+            }
+
+            clearHint();
+            historyStack.push({
+                board: cloneBoard(board), turn, castlingRights: { ...castlingRights },
+                enPassantTarget: enPassantTarget ? [...enPassantTarget] : null,
+                lastMove: lastMove ? { ...lastMove } : null,
+                capturedPieces: { w: [...capturedPieces.w], b: [...capturedPieces.b] },
+                moveLog: [...moveLog]
+            });
+
+            let cap = board[tr][tc];
+            if (move.isEnPassant) cap = board[moving.color === 'w' ? tr + 1 : tr - 1][tc];
+            if (cap) capturedPieces[cap.color].push(cap.type);
+
+            applyMoveToBoard(board, move, promoType || 'q');
+
+            if (moving.type === 'k') {
+                if (moving.color === 'w') { castlingRights.wK = false; castlingRights.wQ = false; }
+                else { castlingRights.bK = false; castlingRights.bQ = false; }
+            }
+            if (moving.type === 'r') {
+                if (fr === 7 && fc === 0) castlingRights.wQ = false;
+                if (fr === 7 && fc === 7) castlingRights.wK = false;
+                if (fr === 0 && fc === 0) castlingRights.bQ = false;
+                if (fr === 0 && fc === 7) castlingRights.bK = false;
+            }
+            if (tr === 7 && tc === 0) castlingRights.wQ = false;
+            if (tr === 7 && tc === 7) castlingRights.wK = false;
+            if (tr === 0 && tc === 0) castlingRights.bQ = false;
+            if (tr === 0 && tc === 7) castlingRights.bK = false;
+
+            enPassantTarget = move.isDoublePawn ? [(fr + tr) / 2, fc] : null;
+
+            if (localTimeControl === 180) {
+                if (turn === 'w') clockWhite += 2; else clockBlack += 2;
+                updateClockUI();
+            }
+
+            const opp = turn === 'w' ? 'b' : 'w';
+            const inCheckNow = isInCheck(board, opp);
+            const oppMoves = getAllLegalMoves(board, opp, castlingRights, enPassantTarget);
+            const isMate = inCheckNow && oppMoves.length === 0;
+
+            let note = move.isCastle === 'K' ? 'O-O' : move.isCastle === 'Q' ? 'O-O-O' :
+                (moving.type === 'p' ? '' : moving.type.toUpperCase()) +
+                (cap ? (moving.type === 'p' ? FILES[fc] + 'x' : 'x') : '') +
+                FILES[tc] + (8 - tr) + (promoType ? '=' + promoType.toUpperCase() : '');
+            if (isMate) note += '#'; else if (inCheckNow) note += '+';
+            moveLog.push(note);
+
+            lastMove = { from: [fr, fc], to: [tr, tc] };
+            selectedSquare = null;
